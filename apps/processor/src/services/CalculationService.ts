@@ -24,7 +24,14 @@ import type {
     ReplayPerformanceResponse,
     ScoreParameters,
 } from "@dpp/shared";
-import { ModUtil, type ModMap, type SerializedMod } from "@rian8337/osu-base";
+import {
+    ModUtil,
+    ModValidationError,
+    ModValidationIssueType,
+    type ModMap,
+    type ModValidationIssue,
+    type SerializedMod,
+} from "@rian8337/osu-base";
 import type {
     CacheableDifficultyAttributes,
     IDifficultyAttributes,
@@ -161,54 +168,40 @@ export class CalculationService implements ICalculationService {
     }
 
     private parseMods(mods: SerializedMod[]): ModMap {
-        const parsed = ModUtil.deserializeMods(mods);
+        let parsed: ModMap;
+
+        try {
+            parsed = ModUtil.deserializeMods(mods);
+        } catch (e) {
+            if (e instanceof ModValidationError) {
+                throw new BadRequestError(
+                    `mods contains ${describeModIssues(e.issues)}`,
+                );
+            }
+
+            throw e;
+        }
 
         if (parsed.size === mods.length) {
             return parsed;
         }
 
-        const unknown = new Set<string>();
-        const duplicate = new Set<string>();
-        const seen = new Set<string>();
+        // Every mod is valid and unique, yet some were dropped: certain mods exclude each other, and the map keeps
+        // only one of them. Report the mods that conflict with another requested mod.
+        const incompatible = new Set<string>();
 
-        for (const mod of mods) {
-            if (ModUtil.deserializeMods([mod]).size === 0) {
-                unknown.add(mod.acronym);
-            } else if (seen.has(mod.acronym)) {
-                duplicate.add(mod.acronym);
-            }
-
-            seen.add(mod.acronym);
-        }
-
-        const problems: string[] = [];
-
-        if (unknown.size > 0) {
-            problems.push(`unknown mods: ${[...unknown].join(", ")}`);
-        }
-
-        if (duplicate.size > 0) {
-            problems.push(`duplicate mods: ${[...duplicate].join(", ")}`);
-        }
-
-        if (problems.length === 0) {
-            // Every acronym is known and unique, yet some were dropped: certain mods exclude each other, and the
-            // map keeps only one of them. Report the mods that conflict with another requested mod.
-            const incompatible = new Set<string>();
-
-            for (const [i, first] of mods.entries()) {
-                for (const second of mods.slice(i + 1)) {
-                    if (ModUtil.deserializeMods([first, second]).size < 2) {
-                        incompatible.add(first.acronym);
-                        incompatible.add(second.acronym);
-                    }
+        for (const [i, first] of mods.entries()) {
+            for (const second of mods.slice(i + 1)) {
+                if (ModUtil.deserializeMods([first, second]).size < 2) {
+                    incompatible.add(first.acronym);
+                    incompatible.add(second.acronym);
                 }
             }
-
-            problems.push(`incompatible mods: ${[...incompatible].join(", ")}`);
         }
 
-        throw new BadRequestError(`mods contains ${problems.join("; ")}`);
+        throw new BadRequestError(
+            `mods contains incompatible mods: ${[...incompatible].join(", ")}`,
+        );
     }
 
     /**
@@ -286,4 +279,44 @@ export class CalculationService implements ICalculationService {
 
         return { strainChart: chart.toString("base64") };
     }
+}
+
+/**
+ * Describes validation issues for a client: unknown and duplicate acronyms are grouped, and any other issue (a bad
+ * setting, for example) is listed on its own.
+ */
+function describeModIssues(issues: readonly ModValidationIssue[]): string {
+    const unknown = new Set<string>();
+    const duplicate = new Set<string>();
+    const other: string[] = [];
+
+    for (const issue of issues) {
+        if (issue.type === ModValidationIssueType.UnknownAcronym) {
+            unknown.add(issue.acronym ?? "");
+        } else if (issue.type === ModValidationIssueType.DuplicateAcronym) {
+            duplicate.add(issue.acronym ?? "");
+        } else {
+            const subject = [issue.acronym, issue.key]
+                .filter((part) => part !== undefined)
+                .join(".");
+
+            other.push(
+                subject.length > 0
+                    ? `${subject}: ${issue.message}`
+                    : issue.message,
+            );
+        }
+    }
+
+    const problems: string[] = [];
+
+    if (unknown.size > 0) {
+        problems.push(`unknown mods: ${[...unknown].join(", ")}`);
+    }
+
+    if (duplicate.size > 0) {
+        problems.push(`duplicate mods: ${[...duplicate].join(", ")}`);
+    }
+
+    return [...problems, ...other].join("; ");
 }

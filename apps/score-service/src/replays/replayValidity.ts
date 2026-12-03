@@ -65,13 +65,21 @@ export function isReplayValid(
 }
 
 /**
- * Parses a `mods` column (serialized mods as JSON). `null` if unreadable.
+ * Parses a `mods` column (serialized mods as JSON). `null` if unreadable, which includes mods the module rejects
+ * (an unknown mod or setting, or a setting out of range): rows written by older game clients may hold such mods, and
+ * the processor would refuse them.
  */
 export function parseModsColumn(mods: string) {
     try {
         const parsed = modsSchema.safeParse(JSON.parse(mods));
 
-        return parsed.success ? parsed.data : null;
+        if (!parsed.success) {
+            return null;
+        }
+
+        const { done } = ModUtil.validateMods(parsed.data).next();
+
+        return done ? parsed.data : null;
     } catch {
         return null;
     }

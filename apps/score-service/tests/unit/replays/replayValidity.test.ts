@@ -1,5 +1,5 @@
 import type { ParsedReplay } from "@/replays/parseReplay";
-import { isReplayValid } from "@/replays/replayValidity";
+import { isReplayValid, parseModsColumn } from "@/replays/replayValidity";
 import { ModDoubleTime, ModHardRock, ModHidden } from "@rian8337/osu-base";
 import { parsedReplayFor, scoreRow } from "@test/utils/rows";
 import { describe, expect, it } from "vitest";
@@ -83,5 +83,33 @@ describe("isReplayValid", () => {
         expect(
             isReplayValid(scoreRow({ ...score, mods: "not json" }), replay()),
         ).toBe(false);
+    });
+});
+
+describe("parseModsColumn", () => {
+    it("reads valid mods", () => {
+        expect(
+            parseModsColumn(JSON.stringify([new ModHidden().serialize()])),
+        ).toEqual([new ModHidden().serialize()]);
+    });
+
+    it.each([
+        ["malformed JSON", "not json"],
+        ["the wrong shape", JSON.stringify({ acronym: "HD" })],
+        ["an unknown mod", JSON.stringify([{ acronym: "ZZ" }])],
+        [
+            "a duplicate mod",
+            JSON.stringify([{ acronym: "HD" }, { acronym: "HD" }]),
+        ],
+        [
+            "an unknown setting",
+            JSON.stringify([{ acronym: "DT", settings: { nope: 1 } }]),
+        ],
+        [
+            "a setting out of range",
+            JSON.stringify([{ acronym: "DT", settings: { speedChange: 99 } }]),
+        ],
+    ])("returns null for %s", (_name, column) => {
+        expect(parseModsColumn(column)).toBeNull();
     });
 });

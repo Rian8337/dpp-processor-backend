@@ -1,8 +1,8 @@
 import { BestScoreWriter } from "@/services/BestScoreWriter";
 import { ScoreCalculator } from "@/services/ScoreCalculator";
-import { calculateUserTotals } from "@/services/userTotals";
 import { UncalculatedReplayService } from "@/services/UncalculatedReplayService";
 import { RankedStatus } from "@rian8337/osu-base";
+import { PlayerTotalsCalculator } from "@rian8337/osu-droid-utilities";
 import { performanceBody, replayPerformanceBody } from "@test/utils/bodies";
 import { testConfig } from "@test/utils/config";
 import {
@@ -106,7 +106,7 @@ describe("UncalculatedReplayService", () => {
             "replay",
         );
         expect(official.users[0]).toMatchObject(
-            calculateUserTotals([{ pp: 90, accuracy: 0.95 }]),
+            PlayerTotalsCalculator.calculate([{ pp: 90, accuracy: 0.95 }]),
         );
         expect(official.uncalculatedScores).toEqual([]);
         expect(replays.files.get("uncalculated")!.has("r.odr")).toBe(false);

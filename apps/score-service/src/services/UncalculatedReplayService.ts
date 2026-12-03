@@ -7,6 +7,7 @@ import { TaskQueue } from "@/runtime/TaskQueue";
 import { RetryLaterError } from "@/types/errors";
 import { requireValue } from "@/types/upstream";
 import { Injectable } from "@dpp/server";
+import { PlayerTotalsCalculator } from "@rian8337/osu-droid-utilities";
 import { inject } from "tsyringe";
 import type { IBestScoreWriter } from "./IBestScoreWriter";
 import type { IScoreCalculator } from "./IScoreCalculator";
@@ -16,7 +17,6 @@ import type {
 } from "./IUncalculatedReplayService";
 import { ppMultiplierFrom } from "./ppMultiplier";
 import { noPPReason } from "./rankedStatus";
-import { calculateUserTotals, countedBestScores } from "./userTotals";
 
 /**
  * The game copies a replay into the uncalculated folder before its transaction inserts the row, so a file without a
@@ -199,10 +199,10 @@ export class UncalculatedReplayService implements IUncalculatedReplayService {
             if (outcome.changed) {
                 await repository.setUserTotals(
                     row.uid,
-                    calculateUserTotals(
+                    PlayerTotalsCalculator.calculate(
                         await repository.topBestScores(
                             row.uid,
-                            countedBestScores,
+                            PlayerTotalsCalculator.countedScores,
                         ),
                     ),
                 );

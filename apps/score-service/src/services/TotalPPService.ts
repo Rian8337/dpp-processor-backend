@@ -1,9 +1,9 @@
 import { dependencyTokens } from "@/dependencies/tokens";
 import type { IOfficialScoreRepository } from "@/repositories/IOfficialScoreRepository";
 import { Injectable } from "@dpp/server";
+import { PlayerTotalsCalculator } from "@rian8337/osu-droid-utilities";
 import { inject } from "tsyringe";
 import type { ITotalPPService } from "./ITotalPPService";
-import { calculateUserTotals, countedBestScores } from "./userTotals";
 
 const inactiveAfterMs = 3 * 30 * 24 * 60 * 60 * 1000;
 
@@ -30,8 +30,11 @@ export class TotalPPService implements ITotalPPService {
             uid,
             inactive
                 ? { pp: 0, accuracy: 1 }
-                : calculateUserTotals(
-                      await this.official.topBestScores(uid, countedBestScores),
+                : PlayerTotalsCalculator.calculate(
+                      await this.official.topBestScores(
+                          uid,
+                          PlayerTotalsCalculator.countedScores,
+                      ),
                   ),
         );
     }

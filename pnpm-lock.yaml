@@ -351,6 +351,9 @@ importers:
       '@rian8337/osu-droid-replay-analyzer':
         specifier: 4.0.0-beta.104
         version: 4.0.0-beta.104
+      '@rian8337/osu-droid-utilities':
+        specifier: 4.0.0-beta.104
+        version: 4.0.0-beta.104
       chokidar:
         specifier: ^5.0.0
         version: 5.0.0
@@ -1440,6 +1443,10 @@ packages:
 
   '@rian8337/osu-droid-replay@4.0.0-beta.104':
     resolution: {integrity: sha512-f5xO1SWD/7IQK7yTGuJeAXdsbXmzfox1JBTn3erv9rl5TqFFIuwdSZmZXDbj2D6aYSAigp7lTrB1HYVCWJgCkg==}
+    engines: {node: '>=22'}
+
+  '@rian8337/osu-droid-utilities@4.0.0-beta.104':
+    resolution: {integrity: sha512-eTplXVOK2MNLsv9FEca+f/bE0ZTAeF2EprI72UwI7dWomBv93HzahAfGmLkXXagfP+4mZXXCUB1k0z7WQiKokg==}
     engines: {node: '>=22'}
 
   '@rian8337/osu-rebalance-difficulty-calculator@4.0.0-beta.104':
@@ -3865,6 +3872,10 @@ snapshots:
     dependencies:
       '@rian8337/osu-base': 4.0.0-beta.104
       fflate: 0.8.3
+
+  '@rian8337/osu-droid-utilities@4.0.0-beta.104':
+    dependencies:
+      '@rian8337/osu-base': 4.0.0-beta.104
 
   '@rian8337/osu-rebalance-difficulty-calculator@4.0.0-beta.104':
     dependencies:

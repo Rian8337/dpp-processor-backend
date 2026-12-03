@@ -43,8 +43,8 @@ describe("danCourseGrade", () => {
 
     it.each([
         ["XH", 8],
-        ["SH", 7],
-        ["X", 6],
+        ["X", 7],
+        ["SH", 6],
         ["S", 5],
         ["A", 4],
         ["B", 3],

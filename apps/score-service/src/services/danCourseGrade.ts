@@ -1,5 +1,5 @@
 import type { DanCourseScore } from "@/mongo/documents";
-import { Accuracy } from "@rian8337/osu-base";
+import { Accuracy, ScoreRankUtil, type ScoreRank } from "@rian8337/osu-base";
 
 /**
  * The grade a score earns for a dan course requirement; a higher grade is better (also for misses, as before).
@@ -36,23 +36,20 @@ export function danCourseGrade(
     }
 }
 
+const scoreRanks: ReadonlySet<string> = new Set<ScoreRank>([
+    "XH",
+    "SH",
+    "X",
+    "S",
+    "A",
+    "B",
+    "C",
+    "D",
+]);
+
+/**
+ * The grade of a rank, from 1 for D to 8 for XH, in the order XH > X > SH > S. An unknown rank grades 1.
+ */
 function rankGrade(rank: string): number {
-    switch (rank) {
-        case "XH":
-            return 8;
-        case "SH":
-            return 7;
-        case "X":
-            return 6;
-        case "S":
-            return 5;
-        case "A":
-            return 4;
-        case "B":
-            return 3;
-        case "C":
-            return 2;
-        default:
-            return 1;
-    }
+    return scoreRanks.has(rank) ? ScoreRankUtil.getValue(rank as ScoreRank) : 1;
 }

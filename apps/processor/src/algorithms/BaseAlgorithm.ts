@@ -2,6 +2,7 @@ import type { ScoreParameters } from "@dpp/shared";
 import {
     BeatmapDecoder,
     ModUtil,
+    SliderHitConverter,
     type Beatmap,
     type ModMap,
     type Modes,
@@ -158,12 +159,22 @@ export abstract class BaseAlgorithm<
         const sliders = analyzer.obtainSliderHitInformation();
 
         if (sliders) {
-            score.sliderTicksMissed =
-                sliders.head.total -
-                sliders.head.obtained +
-                (sliders.tick.total - sliders.tick.obtained) +
-                (sliders.repeat.total - sliders.repeat.obtained);
-            score.sliderEndsDropped = sliders.end.total - sliders.end.obtained;
+            const misses = SliderHitConverter.toMisses(
+                {
+                    sliders: sliders.head.total,
+                    ticks: sliders.tick.total,
+                    repeats: sliders.repeat.total,
+                },
+                {
+                    heads: sliders.head.obtained,
+                    ticks: sliders.tick.obtained,
+                    repeats: sliders.repeat.obtained,
+                    ends: sliders.end.obtained,
+                },
+            );
+
+            score.sliderTicksMissed = misses.sliderTicksMissed;
+            score.sliderEndsDropped = misses.sliderEndsDropped;
         }
 
         this.applyReplayPenalties(analyzer, attributes, score);

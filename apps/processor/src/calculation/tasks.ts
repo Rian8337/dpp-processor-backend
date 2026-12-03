@@ -105,7 +105,6 @@ export class CalculationTaskHandler {
                     sliders: hitObjects.sliders,
                     ticks: hitObjects.sliderTicks,
                     repeats: hitObjects.sliderRepeatPoints,
-                    sliderEnds: hitObjects.sliderEnds,
                 } satisfies SliderObjectCounts;
             }
 

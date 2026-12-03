@@ -1,19 +1,19 @@
 import type { ScoreParameters } from "@dpp/shared";
+import { SliderHitConverter } from "@rian8337/osu-base";
 import { AlgorithmInputError } from "./errors";
 
 /**
- * A beatmap's slider objects, as decoded in the processor's mode.
+ * A beatmap's slider objects, as decoded in the processor's mode. Every slider has one head and one end.
  */
 export interface SliderObjectCounts {
     readonly sliders: number;
     readonly ticks: number;
     readonly repeats: number;
-    readonly sliderEnds: number;
 }
 
 /**
- * Converts slider hit counts (what the game records) to the miss counts the performance calculators take, exactly as
- * `pp-processor-node` does. Scores without hit counts are returned unchanged.
+ * Converts slider hit counts (what the game records) to the miss counts the performance calculators take. Scores
+ * without hit counts are returned unchanged.
  *
  * @throws {AlgorithmInputError} With code `INVALID_REQUEST` if a hit count exceeds the beatmap's total.
  */
@@ -38,33 +38,22 @@ export function convertSliderHits(
         return score;
     }
 
-    check("sliderHeadHits", sliderHeadHits, counts.sliders, "sliders");
-    check("sliderTickHits", sliderTickHits, counts.ticks, "slider ticks");
-    check(
-        "sliderRepeatHits",
-        sliderRepeatHits,
-        counts.repeats,
-        "slider repeats",
-    );
-    check("sliderEndHits", sliderEndHits, counts.sliderEnds, "slider ends");
+    try {
+        return {
+            ...rest,
+            ...SliderHitConverter.toMisses(counts, {
+                heads: sliderHeadHits,
+                ticks: sliderTickHits,
+                repeats: sliderRepeatHits,
+                ends: sliderEndHits,
+            }),
+        };
+    } catch (e) {
+        if (e instanceof RangeError) {
+            throw new AlgorithmInputError("INVALID_REQUEST", e.message);
+        }
 
-    return {
-        ...rest,
-        sliderTicksMissed:
-            counts.sliders -
-            sliderHeadHits +
-            (counts.ticks - sliderTickHits) +
-            (counts.repeats - sliderRepeatHits),
-        sliderEndsDropped: counts.sliderEnds - sliderEndHits,
-    };
-}
-
-function check(field: string, hits: number, total: number, noun: string) {
-    if (hits > total) {
-        throw new AlgorithmInputError(
-            "INVALID_REQUEST",
-            `${field} is ${hits.toString()}, but the beatmap has ${total.toString()} ${noun}`,
-        );
+        throw e;
     }
 }
 

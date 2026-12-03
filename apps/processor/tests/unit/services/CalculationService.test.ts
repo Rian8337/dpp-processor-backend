@@ -84,7 +84,7 @@ describe("slider hit counts", () => {
                 sliderHeadHits: total.sliders - 1,
                 sliderTickHits: total.ticks - 2,
                 sliderRepeatHits: total.repeats,
-                sliderEndHits: total.sliderEnds - 1,
+                sliderEndHits: total.sliders - 1,
             },
             strainChart: false,
         });
@@ -104,7 +104,7 @@ describe("slider hit counts", () => {
                 sliderHeadHits: total.sliders,
                 sliderTickHits: total.ticks - 1,
                 sliderRepeatHits: total.repeats,
-                sliderEndHits: total.sliderEnds,
+                sliderEndHits: total.sliders,
             },
             strainChart: false,
         });
@@ -200,7 +200,7 @@ describe("slider hit counts", () => {
                 sliderHeadHits: total.sliders,
                 sliderTickHits: total.ticks,
                 sliderRepeatHits: total.repeats,
-                sliderEndHits: total.sliderEnds,
+                sliderEndHits: total.sliders,
             },
             strainChart: false,
         });

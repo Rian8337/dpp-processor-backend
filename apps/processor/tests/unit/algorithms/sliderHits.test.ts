@@ -2,7 +2,7 @@ import { AlgorithmInputError } from "@/algorithms/errors";
 import { convertSliderHits } from "@/algorithms/sliderHits";
 import { describe, expect, it } from "vitest";
 
-const counts = { sliders: 10, ticks: 20, repeats: 4, sliderEnds: 10 };
+const counts = { sliders: 10, ticks: 20, repeats: 4 };
 
 describe("convertSliderHits", () => {
     it("returns the score unchanged without hit counts", () => {
@@ -40,7 +40,7 @@ describe("convertSliderHits", () => {
     });
 
     it.each([
-        ["sliderHeadHits", 11, "sliders"],
+        ["sliderHeadHits", 11, "slider heads"],
         ["sliderTickHits", 21, "slider ticks"],
         ["sliderRepeatHits", 5, "slider repeats"],
         ["sliderEndHits", 11, "slider ends"],
@@ -58,7 +58,7 @@ describe("convertSliderHits", () => {
             expect(() => convertSliderHits(counts, score)).toThrow(
                 new AlgorithmInputError(
                     "INVALID_REQUEST",
-                    `${field} is ${value.toString()}, but the beatmap has ${(value - 1).toString()} ${noun}`,
+                    `${value.toString()} ${noun} were hit, but the beatmap has ${(value - 1).toString()}`,
                 ),
             );
         },

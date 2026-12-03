@@ -164,7 +164,6 @@ describe("CalculationTaskHandler", () => {
                     sliders: beatmap.hitObjects.sliders,
                     ticks,
                     repeats,
-                    sliderEnds: beatmap.hitObjects.sliders,
                 },
             });
             expect(ticks).toBeGreaterThan(0);

@@ -23,10 +23,10 @@
     "test:e2e": "pnpm -r --workspace-concurrency=1 run test:e2e"
   },
   "devDependencies": {
-    "@types/node": "^24.19.1",
-    "oxfmt": "^0.71.0",
-    "oxlint": "^1.86.0",
-    "oxlint-tsgolint": "^7.0.2003",
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2"
   }
 }

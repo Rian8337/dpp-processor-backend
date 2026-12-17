@@ -170,7 +170,7 @@ describe("filesystem helpers", () => {
                 recursive: true,
             });
             await writeFile(
-                join(directory.path, "packages", pkg, "dist", "index.js"),
+                join(directory.path, "packages", pkg, "dist", "index.mjs"),
                 "",
             );
         }
@@ -183,7 +183,7 @@ describe("filesystem helpers", () => {
                 "packages",
                 "osu-rebalance-difficulty-calculator",
                 "dist",
-                "index.js",
+                "index.mjs",
             ),
         );
         expect(sources.aliases["@rian8337/osu-difficulty-calculator"]).toBe(

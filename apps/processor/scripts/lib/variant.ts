@@ -171,7 +171,7 @@ export function resolveCalculatorSources(
                 "packages",
                 directory,
                 "dist",
-                "index.js",
+                "index.mjs",
             );
 
             if (!existsSync(file)) {

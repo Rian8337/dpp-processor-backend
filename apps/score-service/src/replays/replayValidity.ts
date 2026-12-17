@@ -1,5 +1,4 @@
 import type { ScoreRow } from "@/official/types";
-import { modsSchema } from "@dpp/shared";
 import { Accuracy, ModUtil } from "@rian8337/osu-base";
 import type { ParsedReplay } from "./parseReplay";
 
@@ -65,21 +64,20 @@ export function isReplayValid(
 }
 
 /**
- * Parses a `mods` column (serialized mods as JSON). `null` if unreadable, which includes mods the module rejects
- * (an unknown mod or setting, or a setting out of range): rows written by older game clients may hold such mods, and
- * the processor would refuse them.
+ * Parses a `mods` column (serialized mods as JSON). Mods the module rejects (an unknown or duplicate mod, an unknown
+ * setting, or a setting out of range) are dropped, as rows written by older game clients may hold them and the
+ * processor would refuse them. `null` if the column is not a list of serialized mods.
  */
 export function parseModsColumn(mods: string) {
     try {
-        const parsed = modsSchema.safeParse(JSON.parse(mods));
+        const raw: unknown = JSON.parse(mods);
 
-        if (!parsed.success) {
+        // Sanitizing anything but a list gives no mods, which would pass for a score without any.
+        if (!Array.isArray(raw)) {
             return null;
         }
 
-        const { done } = ModUtil.validateMods(parsed.data).next();
-
-        return done ? parsed.data : null;
+        return ModUtil.sanitizeMods(raw).mods;
     } catch {
         return null;
     }

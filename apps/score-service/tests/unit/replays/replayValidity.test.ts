@@ -96,20 +96,25 @@ describe("parseModsColumn", () => {
     it.each([
         ["malformed JSON", "not json"],
         ["the wrong shape", JSON.stringify({ acronym: "HD" })],
-        ["an unknown mod", JSON.stringify([{ acronym: "ZZ" }])],
-        [
-            "a duplicate mod",
-            JSON.stringify([{ acronym: "HD" }, { acronym: "HD" }]),
-        ],
-        [
-            "an unknown setting",
-            JSON.stringify([{ acronym: "DT", settings: { nope: 1 } }]),
-        ],
-        [
-            "a setting out of range",
-            JSON.stringify([{ acronym: "DT", settings: { speedChange: 99 } }]),
-        ],
     ])("returns null for %s", (_name, column) => {
         expect(parseModsColumn(column)).toBeNull();
+    });
+
+    it.each([
+        ["an unknown mod", { acronym: "ZZ" }],
+        ["a duplicate mod", { acronym: "HD" }],
+        ["a mod with an unknown key", { acronym: "DT", nope: 1 }],
+        [
+            "a mod with an unknown setting",
+            { acronym: "DT", settings: { nope: 1 } },
+        ],
+        [
+            "a mod with a setting out of range",
+            { acronym: "DT", settings: { speedChange: 99 } },
+        ],
+    ])("drops %s and keeps the rest", (_name, rejected) => {
+        expect(
+            parseModsColumn(JSON.stringify([{ acronym: "HD" }, rejected])),
+        ).toEqual([{ acronym: "HD" }]);
     });
 });

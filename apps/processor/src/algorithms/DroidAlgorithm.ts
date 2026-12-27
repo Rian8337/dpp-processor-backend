@@ -46,8 +46,9 @@ export class DroidAlgorithm extends BaseAlgorithm<
     }
 
     /**
-     * Applies the three-finger (tap) and slider cheese penalties. The replay analyzer picks the live or rebalance
-     * checks from the attributes' `mode` tag, which the calculator that produced them sets.
+     * Applies the three-finger (tap) and slider cheese penalties, and measures the two-hand index for the rebalance
+     * calculator. The replay analyzer picks the live or rebalance checks from the attributes' `mode` tag, which the
+     * calculator that produced them sets.
      */
     protected override applyReplayPenalties(
         analyzer: ReplayAnalyzer,
@@ -69,6 +70,12 @@ export class DroidAlgorithm extends BaseAlgorithm<
         if (attributes.difficultSliders.length > 0) {
             analyzer.checkForSliderCheesing();
             score.sliderCheesePenalty = analyzer.sliderCheesePenalty;
+        }
+
+        // Only the rebalance calculator rates one-handed scores higher.
+        if (attributes.mode !== "live") {
+            analyzer.checkFor2Hand();
+            score.twoHandIndex = analyzer.twoHandIndex;
         }
     }
 }

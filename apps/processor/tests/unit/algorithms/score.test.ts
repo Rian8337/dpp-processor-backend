@@ -24,6 +24,7 @@ describe("resolveScore", () => {
             combo: 800,
             tapPenalty: 1,
             sliderCheesePenalty: 1,
+            twoHandIndex: 1,
         });
     });
 
@@ -81,12 +82,14 @@ describe("resolveScore", () => {
                 sliderEndsDropped: 4,
                 tapPenalty: 1.1,
                 sliderCheesePenalty: 0.8,
+                twoHandIndex: 0.3,
             }),
         ).toMatchObject({
             sliderTicksMissed: 3,
             sliderEndsDropped: 4,
             tapPenalty: 1.1,
             sliderCheesePenalty: 0.8,
+            twoHandIndex: 0.3,
         });
     });
 });
@@ -94,11 +97,16 @@ describe("resolveScore", () => {
 describe("toCalculationOptions", () => {
     it("maps a resolved score to calculator options", () => {
         const options = toCalculationOptions(
-            resolveScore(limits, { n100: 10, sliderTicksMissed: 2 }),
+            resolveScore(limits, {
+                n100: 10,
+                sliderTicksMissed: 2,
+                twoHandIndex: 0.3,
+            }),
         );
 
         expect(options.combo).toBe(800);
         expect(options.sliderTicksMissed).toBe(2);
+        expect(options.twoHandIndex).toBe(0.3);
         expect(options.accPercent).toMatchObject({
             n300: 490,
             n100: 10,

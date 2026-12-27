@@ -24,6 +24,7 @@ export type ScoreLimits = Pick<
  * - Combo defaults to, and is clamped to, the maximum combo.
  * - Total score is clamped to the maximum score when there is one (osu!droid).
  * - Penalties default to 1 (no penalty).
+ * - The two-hand index defaults to 1 (two hands), so scores that were not measured are not rated higher.
  */
 export function resolveScore(
     limits: ScoreLimits,
@@ -70,6 +71,7 @@ export function resolveScore(
         ...(totalScore !== undefined && { totalScore }),
         tapPenalty: score.tapPenalty ?? 1,
         sliderCheesePenalty: score.sliderCheesePenalty ?? 1,
+        twoHandIndex: score.twoHandIndex ?? 1,
     };
 }
 
@@ -92,5 +94,6 @@ export function toCalculationOptions(
         totalScore: score.totalScore,
         tapPenalty: score.tapPenalty,
         sliderCheesePenalty: score.sliderCheesePenalty,
+        twoHandIndex: score.twoHandIndex,
     };
 }

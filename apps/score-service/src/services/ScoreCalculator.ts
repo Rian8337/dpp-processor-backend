@@ -94,6 +94,10 @@ export class ScoreCalculator implements IScoreCalculator {
                 }),
                 tapPenalty: 1,
                 sliderCheesePenalty: 1,
+                // Not a penalty: it decides how difficult the beatmap was for the score.
+                ...(score.twoHandIndex !== undefined && {
+                    twoHandIndex: score.twoHandIndex,
+                }),
             },
         });
 

@@ -99,6 +99,10 @@ describe("performanceRequestSchema", () => {
         [{ sliderCheesePenalty: 1.5 }, false],
         [{ sliderCheesePenalty: 0.5 }, true],
         [{ sliderCheesePenalty: 1 }, true],
+        [{ twoHandIndex: -0.1 }, false],
+        [{ twoHandIndex: 1.1 }, false],
+        [{ twoHandIndex: 0 }, true],
+        [{ twoHandIndex: 1 }, true],
     ])("validates penalties %j: %s", (score, valid) => {
         expect(
             performanceRequestSchema.safeParse({ beatmap: { id: 1 }, score })

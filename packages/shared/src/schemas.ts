@@ -57,6 +57,8 @@ export const scoreParametersSchema = z
         tapPenalty: z.number().min(1).optional(),
         // A multiplier of the slider performance, so in (0, 1].
         sliderCheesePenalty: z.number().positive().max(1).optional(),
+        // How much of the score was aimed with two hands: 0 is one hand, 1 is two hands.
+        twoHandIndex: z.number().min(0).max(1).optional(),
     })
     .superRefine((score, context) => {
         const given = sliderHitFields.filter(

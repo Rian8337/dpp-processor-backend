@@ -163,6 +163,7 @@ describe("ScoreCalculator", () => {
                 totalScore: 5000,
                 tapPenalty: 1.5,
                 sliderCheesePenalty: 0.9,
+                twoHandIndex: 0.3,
             },
         });
 
@@ -189,6 +190,7 @@ describe("ScoreCalculator", () => {
                     sliderEndsDropped: 1,
                     tapPenalty: 1,
                     sliderCheesePenalty: 1,
+                    twoHandIndex: 0.3,
                 },
             },
         });

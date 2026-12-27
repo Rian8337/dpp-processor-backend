@@ -44,6 +44,12 @@ export interface ResolvedScore {
     readonly totalScore?: number;
     readonly tapPenalty: number;
     readonly sliderCheesePenalty: number;
+
+    /**
+     * How much of the score was aimed with two hands, from 0 (one hand) to 1 (two hands, also if it is unknown). Only
+     * the rebalance osu!droid calculator uses it.
+     */
+    readonly twoHandIndex: number;
 }
 
 /**

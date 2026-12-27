@@ -1,6 +1,7 @@
 import { createAlgorithm } from "@/algorithms/createAlgorithm";
 import { AlgorithmInputError } from "@/algorithms/errors";
 import { Modes, ModUtil } from "@rian8337/osu-base";
+import { ReplayAnalyzer } from "@rian8337/osu-droid-replay-analyzer";
 import { hasReplayFixture, md5Of, replayFixture } from "@test/utils/fixtures";
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -71,5 +72,41 @@ describe.each([Modes.Droid, Modes.Osu])("%s replay handling", (mode) => {
                 algorithm.calculatePerformance(played, score).performance.total,
             ).toBeGreaterThan(0);
         });
+
+        // Only a rebalance build has a calculator that uses the index, so the attributes' mode is set by hand here.
+        it.runIf(mode === Modes.Droid).each([
+            { calculator: "rebalance", expected: 0.3 },
+            { calculator: "live", expected: undefined },
+        ])(
+            "measures the two-hand index for the $calculator calculator: $expected",
+            async ({ calculator, expected }) => {
+                vi.spyOn(
+                    ReplayAnalyzer.prototype,
+                    "checkFor2Hand",
+                ).mockImplementation(function (this: ReplayAnalyzer) {
+                    this.twoHandIndex = 0.3;
+                });
+
+                const header = await algorithm.readReplay(replay);
+                const replayMods = header.mods ?? [];
+                const beatmap = algorithm.decodeBeatmap(osuFile);
+                const played = {
+                    ...algorithm.calculateDifficulty(
+                        beatmap,
+                        ModUtil.deserializeMods(replayMods),
+                    ),
+                    mods: replayMods,
+                    mode: calculator,
+                };
+
+                const { score } = await algorithm.analyzeReplay(
+                    replay,
+                    beatmap,
+                    played,
+                );
+
+                expect(score.twoHandIndex).toBe(expected);
+            },
+        );
     });
 });

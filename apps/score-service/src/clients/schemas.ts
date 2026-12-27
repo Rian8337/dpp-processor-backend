@@ -18,6 +18,8 @@ export const resolvedScoreSchema = z.looseObject({
     totalScore: count.optional(),
     tapPenalty: z.number(),
     sliderCheesePenalty: z.number(),
+    // Processors built before the two-hand index do not send it.
+    twoHandIndex: z.number().optional(),
 });
 
 /**
